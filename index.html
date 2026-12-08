@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>استوديو تسجيل Atlas</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%228%22 fill=%22%23EA0029%22/%3E%3Ccircle cx=%2216%22 cy=%2216%22 r=%227%22 fill=%22%23fff%22/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="frame.css">
+<style>
+/* Recording booth: the slide is the monitor, the line to read sits under it, one big record button.
+   Each line is its own take: record, hear it at once, redo it, move on. Takes stay in this browser until downloaded. */
+:root{color-scheme:dark;--bg:#111315;--panel:#1a1d20;--panel2:#22262a;--line:#2e3337;--ink:#f1f2f3;--mute:#9aa3a8;--red:#EA0029;--ok:#35c27a;--warn:#f0b54a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Readex Pro","Segoe UI",Tahoma,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;background:var(--panel2);border:1px solid var(--line);border-radius:10px;min-height:44px;padding:8px 16px;cursor:pointer}
+button:hover{border-color:#4a5157}button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+button:disabled{opacity:.4;cursor:default}
+.top{display:flex;align-items:center;gap:14px;padding:12px max(3vw,16px);border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:5;flex-wrap:wrap}
+.mark{width:30px;height:30px;border-radius:8px;background:var(--red);display:grid;place-items:center;font-weight:700;color:#fff}
+.brand b{font-size:17px}.brand span{color:var(--mute);font-size:14px;margin-inline-start:8px}
+.top .sp{margin-inline-start:auto;display:flex;gap:8px;align-items:center}
+.band{padding:28px max(3vw,16px)}
+h1{font-size:clamp(28px,4vw,44px);line-height:1.1;margin:0 0 10px;text-wrap:balance}
+h2{font-size:22px;margin:0 0 12px}
+.lead{color:var(--mute);max-width:68ch;margin:0 0 22px;font-size:17px}
+.how{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 26px;padding:0;list-style:none;counter-reset:h}
+.how li{counter-increment:h;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 14px;flex:1 1 200px;font-size:15px}
+.how li::before{content:counter(h,arabic-indic);display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--panel2);margin-inline-end:8px;font-weight:700;font-size:13px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:14px}
+.card{all:unset;box-sizing:border-box;cursor:pointer;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:6px}
+.card:hover{border-color:#4a5157}.card:focus-visible{outline:2px solid #fff}
+.card b{font-size:19px}.card i{font-style:normal;color:var(--mute);font-size:14px}.card .sid{font-family:"JetBrains Mono",monospace;font-size:13px}
+.bar{height:6px;border-radius:9px;background:var(--panel2);overflow:hidden;margin-top:6px}.bar>span{display:block;height:100%;background:var(--ok)}
+.wrap{display:grid;grid-template-columns:280px minmax(0,1fr);gap:20px;padding:16px max(3vw,16px)}
+.rail{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:8px;max-height:calc(100vh - 110px);overflow:auto;position:sticky;top:76px;align-self:start}
+.rail h3{font-size:14px;color:var(--mute);margin:10px 8px 6px;font-weight:600}
+.rail ol{list-style:none;margin:0;padding:0}
+.rail li button{all:unset;box-sizing:border-box;display:flex;gap:8px;align-items:center;width:100%;padding:7px 8px;border-radius:8px;cursor:pointer;font-size:14px}
+.rail li button:hover{background:var(--panel2)}.rail li button:focus-visible{outline:2px solid #fff}
+.rail li.cur button{background:var(--panel2);box-shadow:inset -3px 0 0 var(--red)}
+.rail .k{color:var(--mute);width:2.2em;flex:none;font-variant-numeric:tabular-nums}
+.rail .t{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rail .d{width:9px;height:9px;border-radius:50%;flex:none;border:1px solid #555}.rail .d.done{background:var(--ok);border-color:var(--ok)}
+.stage{position:relative;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#121619;direction:ltr;box-shadow:0 0 0 1px var(--line)}
+.stage.live{box-shadow:0 0 0 4px var(--red)}
+.scaler{position:absolute;top:0;left:0;width:1920px;height:1080px;transform-origin:0 0}
+.flash{position:absolute;inset:auto 0 0 0;padding:10px;text-align:center;background:rgba(17,19,21,.88);color:#fff;font-size:18px;direction:rtl;opacity:0;transition:opacity .25s}
+.flash.on{opacity:1}
+.prompter{background:var(--panel);border:1px solid var(--line);border-radius:12px;margin-top:12px;padding:14px 20px}
+.meta{display:flex;gap:12px;align-items:center;color:var(--mute);font-size:14px;flex-wrap:wrap}
+.meta .sz{margin-inline-start:auto;display:flex;gap:6px}.meta .sz button{min-height:34px;padding:2px 12px}
+.line{font-size:var(--fs,32px);line-height:1.7;margin:8px 0 6px;font-weight:500;white-space:pre-line}
+.next{color:#6f787d;font-size:15px;margin:0;border-top:1px dashed var(--line);padding-top:8px}
+.next b{font-weight:600;color:var(--mute)}.next:empty{display:none}
+.transport{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px}
+.recbtn{background:var(--red)!important;border-color:var(--red)!important;color:#fff;font-weight:700;font-size:18px;flex:1 1 200px}
+.recbtn.stop{background:#fff!important;color:#111;border-color:#fff!important}
+.transport .primary{flex:1 1 140px;font-weight:700}
+.take{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px;color:var(--mute);font-size:15px;min-height:44px}
+.take .ok{color:var(--ok);font-weight:600}
+.meter{width:120px;height:8px;border-radius:9px;background:var(--panel2);overflow:hidden}.meter>span{display:block;height:100%;width:0;background:var(--ok);transition:width .08s}
+.timer{font-variant-numeric:tabular-nums;font-size:20px;min-width:4.5ch;color:var(--red);font-weight:700}
+.opts{display:flex;gap:16px;flex-wrap:wrap;margin-top:10px;color:var(--mute);font-size:14px}
+.opts label{display:flex;gap:6px;align-items:center;cursor:pointer}
+.keys{color:var(--mute);font-size:13px;margin:8px 0 0}
+.mode{font-size:14px;color:var(--mute);margin:0 0 10px}.mode.live{color:var(--red);font-weight:600}.mode.play{color:var(--ok);font-weight:600}
+.mine{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 18px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.mine p{margin:0;flex:1 1 320px;color:var(--mute)}.mine b{color:var(--ink)}
+.timer,.dur{direction:ltr;unicode-bidi:isolate;display:inline-block}
+.msg{color:var(--mute);font-size:14px}.msg.err{color:var(--warn)}
+.warn{background:#2a2216;border:1px solid #5a4520;color:#f3d79c;border-radius:12px;padding:12px 16px;margin:0 0 14px}
+@media(max-width:860px){.wrap{grid-template-columns:minmax(0,1fr)}.rail{position:static;max-height:220px;order:2}.line{font-size:min(var(--fs,32px),24px)}}
+@media (prefers-reduced-motion:reduce){.flash,.meter>span{transition:none}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="mark">A</div>
+  <div class="brand"><b>استوديو التسجيل</b><span>فيديو Atlas · المجموعة 5</span></div>
+  <div class="sp"><button id="back" hidden>غيّر الجزء</button></div>
+</header>
+
+<section class="band" id="pick">
+  <h1>اختر جزءك وسجّل صوتك هنا مباشرة</h1>
+  <p class="lead">تسجّل كل سطر لحاله من مايك اللابتوب أو سماعتك، وتسمعه على طول، وتعيده لو ما عجبك. تسجيلاتك تنحفظ في هذا المتصفح، وبالأخير تنزّلها بملف واحد وترسلها.</p>
+  <ol class="how">
+    <li>اختر اسمك، واسمح للصفحة تستخدم المايك أول مرة.</li>
+    <li>اقرأ النص الكبير بس. السطر الرمادي تحته هو السطر الجاي، لا تقرأه.</li>
+    <li>اضغط «سجّل» أو المسافة، اقرأ، واضغط «وقف». تنتقل للسطر الجاي تلقائيًا.</li>
+    <li>«▶ اسمع» يشغّل آخر سطر سجّلته، و«شاهد جزئي» يشغّل كل تسجيلك على الشرائح.</li>
+    <li>لما تخلص اضغط «نزّل تسجيلاتي» وأرسل الملف لسعود.</li>
+  </ol>
+  <div class="cards" id="cards"><p class="msg">جاري تحميل النص…</p></div>
+</section>
+
+<section id="studio" hidden>
+  <div class="wrap">
+    <aside class="rail" id="rail" aria-label="شرائح الجزء"></aside>
+    <div>
+      <div class="warn" id="micwarn" hidden></div>
+      <p class="mode" id="mode">جاهز. اضغط «سجّل» لما تكون مستعد.</p>
+      <div class="stage" id="stage"><div class="scaler" id="scaler"></div><div class="flash" id="flash" role="status"></div></div>
+      <div class="prompter">
+        <div class="meta"><span id="no"></span><span id="part"></span>
+          <span class="sz"><button id="fsm" aria-label="تصغير الخط">ص-</button><button id="fsp" aria-label="تكبير الخط">ك+</button></span></div>
+        <p class="line" id="line"></p>
+        <p class="next" id="nextline"></p>
+      </div>
+      <div class="transport">
+        <button id="prev">السابق</button>
+        <button id="rec" class="recbtn">● سجّل السطر</button>
+        <button id="play" disabled>▶ اسمع</button>
+        <button id="next" class="primary">التالي</button>
+      </div>
+      <div class="take" id="take"></div>
+      <div class="opts">
+        <label><input type="checkbox" id="autonext" checked> بعد «وقف» انتقل للسطر الجاي</label>
+        <label><input type="checkbox" id="autoplay"> بعد «وقف» شغّل التسجيل عشان أسمعه</label>
+      </div>
+      <p class="keys">المسافة: سجّل / وقف · P: اسمع · السهم الأيسر: التالي · السهم الأيمن: السابق</p>
+    </div>
+  </div>
+  <section class="band">
+    <h2>تسجيلاتي</h2>
+    <div class="mine">
+      <p id="summary"></p>
+      <button id="watch">🎬 شاهد جزئي من البداية</button>
+      <button id="watchhere">🎬 شاهد من هذا السطر</button>
+      <button id="zip">⬇ نزّل تسجيلاتي</button>
+    </div>
+    <p class="msg" id="zipmsg"></p>
+  </section>
+</section>
+
+<script src="frame.js"></script>
+<script>
+{
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const AR = n => String(n).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
+const mmss = s => { s = Math.max(0, Math.round(s)); return AR(String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0')); };
+const LS = { get(k, d) { try { const v = localStorage.getItem('atlasRec.' + k); return v === null ? d : JSON.parse(v); } catch { return d; } },
+             set(k, v) { try { localStorage.setItem('atlasRec.' + k, JSON.stringify(v)); } catch {} } };
+
+/* ---------- clip store (IndexedDB) ---------- */
+const dbp = new Promise((ok, no) => { const r = indexedDB.open('atlas-rec', 1);
+  r.onupgradeneeded = () => r.result.createObjectStore('clips'); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); });
+const tx = async (mode, fn) => { const db = await dbp; return new Promise((ok, no) => { const t = db.transaction('clips', mode), st = t.objectStore('clips'); const r = fn(st); t.oncomplete = () => ok(r && r.result); t.onerror = () => no(t.error); }); };
+const putClip = (k, v) => tx('readwrite', st => st.put(v, k));
+const getClip = k => tx('readonly', st => st.get(k));
+const allKeys = () => tx('readonly', st => st.getAllKeys());
+let have = new Set();                         // "S1/1.01" keys recorded in this browser
+const refreshKeys = async () => { try { have = new Set(await allKeys()); } catch { have = new Set(); } };
+
+let DATA = null, SP = null, list = [], idx = 0, ctx = null;
+
+/* ---------- pick ---------- */
+function renderPick() {
+  $('#cards').innerHTML = DATA.speakers.map(s => {
+    const done = DATA.scenes.filter(x => x.speaker === s.id && have.has(s.id + '/' + x.id)).length;
+    const mins = Math.max(1, Math.round((s.words / 2.1 + s.count * 1.5) / 60));
+    return `<button class="card" data-sp="${esc(s.id)}"><b>${esc(s.name)}</b><span class="sid">${esc(s.sid || '')}</span>
+      <i>${s.parts.map(p => esc(p.title)).join(' · ')}</i><i>${AR(s.count)} سطر · قرابة ${mins === 1 ? 'دقيقة' : mins === 2 ? 'دقيقتين' : AR(mins) + ' دقائق'}</i>
+      <div class="bar"><span style="width:${Math.round(100 * done / s.count)}%"></span></div>
+      <i>${done ? `مسجّل ${AR(done)} من ${AR(s.count)}` : 'ما بدأ'}</i></button>`; }).join('');
+}
+$('#cards').addEventListener('click', e => { const c = e.target.closest('[data-sp]'); if (c) location.hash = c.dataset.sp.toLowerCase(); });
+function route() { const m = /^#s([1-5])$/i.exec(location.hash); if (m && DATA) openSpeaker('S' + m[1]); else showPick(); }
+function showPick() { if (rec) return; stopPlay(); $('#studio').hidden = true; $('#pick').hidden = false; $('#back').hidden = true; if (DATA) renderPick(); }
+function openSpeaker(id) {
+  if (rec) return; stopPlay();
+  SP = DATA.speakers.find(s => s.id === id); list = DATA.scenes.filter(s => s.speaker === id);
+  ctx = { speakers: DATA.speakers, stops: DATA.stops || [], meta: DATA.meta || {}, lower: false,
+          img: src => (typeof src === 'string' && src.startsWith('img/')) ? src : null };
+  $('#pick').hidden = true; $('#studio').hidden = false; $('#back').hidden = false;
+  show(Math.min(LS.get('idx.' + id, 0), list.length - 1)); window.scrollTo(0, 0);
+}
+$('#back').onclick = () => { location.hash = 'parts'; };
+window.addEventListener('hashchange', route);
+
+/* ---------- stage ---------- */
+const stage = $('#stage'), scaler = $('#scaler');
+const fit = () => { scaler.style.transform = `scale(${stage.clientWidth / 1920})`; };
+new ResizeObserver(fit).observe(stage);
+const key = s => SP.id + '/' + s.id;
+
+function renderRail() {
+  let html = '', blk = null;
+  list.forEach((s, i) => {
+    if (s.block !== blk) { if (blk) html += '</ol>'; blk = s.block; html += `<h3>${esc((SP.parts.find(p => p.block === blk) || {}).title || blk)}</h3><ol>`; }
+    html += `<li class="${i === idx ? 'cur' : ''}"><button data-i="${i}"><span class="k">${AR(i + 1)}</span><span class="t">${esc(s.title || s.vo.slice(0, 40))}</span><span class="d ${have.has(key(s)) ? 'done' : ''}"></span></button></li>`;
+  });
+  $('#rail').innerHTML = html + '</ol>';
+  const cur = $('#rail li.cur'); if (cur) cur.scrollIntoView({ block: 'nearest' });
+  const n = list.filter(s => have.has(key(s))).length;
+  $('#summary').innerHTML = `<b>${AR(n)} من ${AR(list.length)}</b> سطر مسجّل. التسجيلات محفوظة في هذا المتصفح على هذا الجهاز.`;
+}
+$('#rail').addEventListener('click', e => { const b = e.target.closest('[data-i]'); if (b && !rec) { stopPlay(); show(+b.dataset.i); } });
+
+function show(i) {
+  idx = Math.max(0, Math.min(list.length - 1, i)); LS.set('idx.' + SP.id, idx);
+  const s = list[idx];
+  ctx.lower = !!s.lower;
+  scaler.replaceChildren(window.AtlasFrame.renderScene(s, ctx)); fit();
+  $('#line').textContent = s.vo;
+  const nx = list[idx + 1];
+  $('#nextline').innerHTML = nx ? `<b>السطر الجاي (لا تقرأه):</b> ${esc(nx.vo.replace(/\s*\n\s*/g, ' '))}` : '';
+  $('#no').textContent = `سطر ${AR(idx + 1)} من ${AR(list.length)}`;
+  $('#part').textContent = (SP.parts.find(p => p.block === s.block) || {}).title || '';
+  $('#prev').disabled = idx === 0; $('#next').disabled = idx === list.length - 1;
+  renderTake(); renderRail();
+}
+async function renderTake() {
+  const s = list[idx], c = have.has(key(s)) ? await getClip(key(s)).catch(() => null) : null;
+  if (s !== list[idx] || rec) return;
+  $('#play').disabled = !c;
+  $('#take').innerHTML = c ? `<span class="ok">✓ هذا السطر مسجّل</span><span class="dur">${mmss(c.dur || 0)}</span><span>لو تبي تعيده اضغط «سجّل» مرة ثانية.</span>` : '<span>هذا السطر ما تسجّل بعد.</span>';
+  $('#rec').textContent = c ? '● أعد تسجيل السطر' : '● سجّل السطر';
+}
+function flash(t) { const f = $('#flash'); f.textContent = t; f.classList.add('on'); clearTimeout(flash.t); flash.t = setTimeout(() => f.classList.remove('on'), 2200); }
+const fsSet = v => { v = Math.max(20, Math.min(48, v)); document.documentElement.style.setProperty('--fs', v + 'px'); LS.set('fs', v); return v; };
+let fs = fsSet(LS.get('fs', 32));
+$('#fsm').onclick = () => fs = fsSet(fs - 2); $('#fsp').onclick = () => fs = fsSet(fs + 2);
+$('#autonext').checked = LS.get('autonext', true); $('#autoplay').checked = LS.get('autoplay', false);
+$('#autonext').onchange = e => LS.set('autonext', e.target.checked); $('#autoplay').onchange = e => LS.set('autoplay', e.target.checked);
+
+/* ---------- recording ---------- */
+let stream = null, rec = null, chunks = [], recStart = 0, tick = null, actx = null, analyser = null, meterRaf = 0;
+const MIME = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg;codecs=opus'].find(m => window.MediaRecorder && MediaRecorder.isTypeSupported(m)) || '';
+const extOf = m => m.includes('mp4') ? 'm4a' : m.includes('ogg') ? 'ogg' : 'webm';
+function micProblem(t) { const w = $('#micwarn'); w.hidden = !t; w.textContent = t || ''; }
+async function getMic() {
+  if (stream && stream.active) return stream;
+  if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) throw new Error('unsupported');
+  stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
+  try { actx = actx || new AudioContext(); const src = actx.createMediaStreamSource(stream); analyser = actx.createAnalyser(); analyser.fftSize = 1024; src.connect(analyser); } catch {}
+  return stream;
+}
+function meterLoop() {
+  if (!analyser) return; const a = new Float32Array(analyser.fftSize); analyser.getFloatTimeDomainData(a);
+  let p = 0; for (const v of a) p = Math.max(p, Math.abs(v));
+  const m = $('#take .meter>span'); if (m) m.style.width = Math.min(100, p * 140) + '%';
+  meterRaf = requestAnimationFrame(meterLoop);
+}
+async function startRec() {
+  stopPlay();
+  try { await getMic(); micProblem(''); }
+  catch (e) { micProblem(e?.message === 'unsupported' ? 'متصفحك ما يدعم التسجيل. افتح الصفحة في Chrome أو Edge على اللابتوب.' : 'الصفحة ما قدرت تستخدم المايك. اضغط على أيقونة القفل جنب الرابط واسمح للمايك، ثم حدّث الصفحة.'); return; }
+  if (actx && actx.state === 'suspended') actx.resume().catch(() => {});
+  chunks = []; rec = new MediaRecorder(stream, MIME ? { mimeType: MIME } : undefined);
+  rec.ondataavailable = e => { if (e.data.size) chunks.push(e.data); };
+  rec.onstop = saveTake;
+  rec.start(); recStart = performance.now();
+  stage.classList.add('live'); $('#rec').textContent = '■ وقف'; $('#rec').classList.add('stop');
+  $('#mode').textContent = 'يسجّل الحين… اقرأ النص الكبير، وبعدها اضغط «وقف» أو المسافة.'; $('#mode').className = 'mode live';
+  $('#prev').disabled = $('#next').disabled = $('#play').disabled = true;
+  $('#take').innerHTML = '<span class="timer" id="timer">٠٠:٠٠</span><span class="meter"><span></span></span><span>تكلّم، والشريط الأخضر يتحرك مع صوتك.</span>';
+  tick = setInterval(() => { const t = $('#timer'); if (t) t.textContent = mmss((performance.now() - recStart) / 1000); }, 250);
+  meterLoop();
+}
+function stopRec() { if (rec && rec.state !== 'inactive') rec.stop(); }
+async function saveTake() {
+  const dur = (performance.now() - recStart) / 1000, s = list[idx], type = rec.mimeType || MIME || 'audio/webm';
+  clearInterval(tick); cancelAnimationFrame(meterRaf); rec = null;
+  stage.classList.remove('live'); $('#rec').classList.remove('stop');
+  $('#mode').textContent = 'جاهز. اضغط «سجّل» لما تكون مستعد.'; $('#mode').className = 'mode';
+  if (dur < 0.6) { flash('التسجيل قصير جدًا، ما انحفظ.'); show(idx); return; }
+  const blob = new Blob(chunks, { type });
+  try { await putClip(key(s), { blob, type, ext: extOf(type), dur, at: new Date().toISOString(), sp: SP.id, id: s.id }); have.add(key(s)); }
+  catch { flash('ما قدرنا نحفظ التسجيل في المتصفح.'); show(idx); return; }
+  if ($('#autoplay').checked) { show(idx); playOne(idx); return; }
+  if ($('#autonext').checked && idx < list.length - 1) { show(idx + 1); flash('انحفظ ✓ هذا السطر الجاي.'); }
+  else { show(idx); flash(idx === list.length - 1 ? 'انحفظ ✓ هذا آخر سطر في جزئك.' : 'انحفظ ✓'); }
+}
+$('#rec').onclick = e => { e.currentTarget.blur(); rec ? stopRec() : startRec(); };
+
+/* ---------- playback ---------- */
+const audio = new Audio(); let playQ = null, url = null;
+function stopPlay() { audio.pause(); if (url) URL.revokeObjectURL(url); url = null; playQ = null; $('#mode').className = 'mode'; $('#mode').textContent = 'جاهز. اضغط «سجّل» لما تكون مستعد.'; $('#play').textContent = '▶ اسمع'; }
+async function playClip(i) {
+  const c = await getClip(key(list[i])).catch(() => null); if (!c) return false;
+  if (url) URL.revokeObjectURL(url); url = URL.createObjectURL(c.blob); audio.src = url;
+  show(i); await audio.play().catch(() => {}); return true;
+}
+async function playOne(i) { stopPlay(); playQ = { single: true }; $('#play').textContent = '■ وقف التشغيل'; $('#mode').className = 'mode play'; $('#mode').textContent = 'تسمع تسجيلك لهذا السطر.'; await playClip(i); }
+async function watchFrom(i) {
+  stopPlay(); const q = []; for (let k = i; k < list.length; k++) if (have.has(key(list[k]))) q.push(k);
+  if (!q.length) { flash('ما فيه تسجيلات من هنا وبعد.'); return; }
+  playQ = { q, pos: 0 }; $('#mode').className = 'mode play'; $('#mode').textContent = 'تشاهد جزءك: صوتك على الشرائح. اضغط «وقف التشغيل» تحت أو المسافة.';
+  $('#play').textContent = '■ وقف التشغيل'; $('#play').disabled = false; await playClip(q[0]);
+}
+audio.onended = async () => {
+  if (!playQ) return;
+  if (playQ.single) { stopPlay(); return; }
+  playQ.pos++; if (playQ.pos >= playQ.q.length) { stopPlay(); flash('خلص التشغيل.'); return; }
+  await new Promise(r => setTimeout(r, 350)); if (playQ) { await playClip(playQ.q[playQ.pos]); $('#play').textContent = '■ وقف التشغيل'; $('#play').disabled = false; $('#mode').className = 'mode play'; }
+};
+$('#play').onclick = () => { playQ ? stopPlay() : playOne(idx); };
+$('#watch').onclick = () => { window.scrollTo({ top: 0, behavior: 'smooth' }); watchFrom(0); };
+$('#watchhere').onclick = () => { window.scrollTo({ top: 0, behavior: 'smooth' }); watchFrom(idx); };
+$('#prev').onclick = () => { stopPlay(); show(idx - 1); };
+$('#next').onclick = () => { stopPlay(); show(idx + 1); };
+document.addEventListener('keydown', e => {
+  if ($('#studio').hidden || e.target.closest('input,textarea,select') || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.code === 'Space') { e.preventDefault(); if (rec) stopRec(); else if (playQ) stopPlay(); else startRec(); }
+  else if (rec) return;
+  else if (e.key === 'ArrowLeft' && idx < list.length - 1) { stopPlay(); show(idx + 1); }
+  else if (e.key === 'ArrowRight' && idx > 0) { stopPlay(); show(idx - 1); }
+  else if (e.key === 'p' || e.key === 'P' || e.key === 'ح') { playQ ? stopPlay() : playOne(idx); }
+});
+window.addEventListener('beforeunload', e => { if (rec) { e.preventDefault(); e.returnValue = ''; } });
+
+/* ---------- download ---------- */
+function loadScript(src) { return new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = no; document.head.append(s); }); }
+$('#zip').onclick = async () => {
+  const m = $('#zipmsg'); m.className = 'msg';
+  const mine = list.filter(s => have.has(key(s)));
+  if (!mine.length) { m.textContent = 'ما سجّلت شي للحين.'; return; }
+  try {
+    m.textContent = 'نجهّز الملف…'; if (!window.JSZip) await loadScript('https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js');
+    const z = new JSZip(), man = [];
+    for (const s of mine) { const c = await getClip(key(s)); z.file(`${SP.id}/${s.id}.${c.ext}`, c.blob); man.push({ id: s.id, file: `${SP.id}/${s.id}.${c.ext}`, dur: Math.round(c.dur * 100) / 100, at: c.at }); }
+    z.file('manifest.json', JSON.stringify({ speaker: SP.id, name: SP.name, sid: SP.sid, total: list.length, recorded: man.length, clips: man }, null, 1));
+    const blob = await z.generateAsync({ type: 'blob', compression: 'STORE' });
+    const a = document.createElement('a'), d = new Date();
+    a.href = URL.createObjectURL(blob); a.download = `atlas_${SP.id}_${SP.sid || ''}_${d.getMonth() + 1}-${d.getDate()}.zip`; a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    m.textContent = `نزل الملف (${AR(man.length)} من ${AR(list.length)} سطر). أرسله لسعود.`;
+  } catch { m.className = 'msg err'; m.textContent = 'تعذّر تجهيز الملف. جرّب مرة ثانية.'; }
+};
+
+/* ---------- boot ---------- */
+if (!window.isSecureContext) micProblem('التسجيل يحتاج رابط يبدأ بـ https.');
+Promise.all([fetch('scenes.json').then(r => r.json()), refreshKeys()]).then(([d]) => { DATA = d; route(); })
+  .catch(() => { $('#cards').innerHTML = '<p class="msg err">تعذّر تحميل النص. حدّث الصفحة.</p>'; });
+}
+</script>
+</body>
+</html>
